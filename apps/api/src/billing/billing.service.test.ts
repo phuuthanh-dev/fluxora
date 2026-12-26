@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BillingService } from "./billing.service";
+import { BillingController } from "./billing.controller";
+import { PATH_METADATA } from "@nestjs/common/constants";
 import { PayOS } from "@payos/node";
+
+test("only supported payment webhook endpoints are registered", () => {
+  const controller = BillingController.prototype as unknown as Record<string, unknown>;
+  const paths = Object.getOwnPropertyNames(controller)
+    .map((name) => controller[name])
+    .filter((handler): handler is Function => typeof handler === "function")
+    .map((handler) => Reflect.getMetadata(PATH_METADATA, handler) as unknown)
+    .filter((path): path is string => typeof path === "string" && /^billing\/[^/]+\/webhook$/.test(path));
+  assert.deepEqual(paths.sort(), ["billing/payos/webhook", "billing/paypal/webhook"]);
+});
 
 test("orders from retired providers cannot be resumed or sent to another payment provider", async () => {
   let state = "PENDING";
@@ -13,16 +25,28 @@ test("orders from retired providers cannot be resumed or sent to another payment
   assert.equal((await service.reconcile("w", "u", "order")).status, "PAID");
 });
 
-test("an existing Lemon checkout remains resumable", async () => {
-  const settings: Record<string, string> = { NODE_ENV: "test", WEB_ORIGIN: "http://localhost:3000", PLAN_LIMITS_ENABLED: "true", LEMON_CHECKOUT_ENABLED: "true", LEMON_TEST_MODE: "true", LEMON_API_KEY: "fake", LEMON_SIGNING_SECRET: "fake", LEMON_STORE_ID: "1", LEMON_STORE_HOST: "example.lemonsqueezy.com", LEMON_STARTER_VARIANT_ID: "2", LEMON_PRO_VARIANT_ID: "3" };
-  const previous = Object.fromEntries(Object.keys(settings).map((key) => [key, process.env[key]])); Object.assign(process.env, settings);
-  const existing = { id: "order", plan: "STARTER", provider: "LEMON", status: "PENDING", checkoutUrl: "https://example.lemonsqueezy.com/checkout/buy/example" };
-  const tx = { $queryRaw: async () => [], workspace: { findUniqueOrThrow: async () => ({ paidPlan: null, paidUntil: null }) }, paymentOrder: { findFirst: async () => existing } };
+test("a pending retired order cannot create a checkout with a supported provider", async () => {
+  const previousEnabled = process.env.PAYOS_CHECKOUT_ENABLED;
+  const previousOrigin = process.env.WEB_ORIGIN;
+  process.env.PAYOS_CHECKOUT_ENABLED = "true";
+  process.env.WEB_ORIGIN = "https://example.test";
+  let created = 0;
+  class TestBilling extends BillingService {
+    protected override client() { return { paymentRequests: { create: async () => { created++; throw new Error("unexpected provider call"); } } } as unknown as PayOS; }
+  }
+  const tx = {
+    $queryRaw: async () => [],
+    workspace: { findUniqueOrThrow: async () => ({ paidPlan: null, paidUntil: null }) },
+    paymentOrder: { findFirst: async () => ({ provider: "RETIRED_PROVIDER", status: "PENDING", plan: "STARTER", checkoutUrl: "https://example.invalid/old" }) },
+  };
   try {
-    const service = new BillingService({ $transaction: async (fn: (value: typeof tx) => unknown) => fn(tx) } as never, { requireOwner: async () => undefined } as never);
-    assert.equal(service.publicAvailability().methods.card, true);
-    assert.deepEqual(await service.createCheckout("w", "u", "STARTER", undefined, undefined, "card"), { checkoutUrl: existing.checkoutUrl, orderId: existing.id });
-  } finally { for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
+    const service = new TestBilling({ $transaction: async (fn: (tx: unknown) => unknown) => fn(tx) } as never, { requireOwner: async () => undefined } as never);
+    await assert.rejects(service.createCheckout("w", "u", "STARTER", undefined, undefined, "bank"), /Resolve the existing payment/);
+    assert.equal(created, 0);
+  } finally {
+    if (previousEnabled === undefined) delete process.env.PAYOS_CHECKOUT_ENABLED; else process.env.PAYOS_CHECKOUT_ENABLED = previousEnabled;
+    if (previousOrigin === undefined) delete process.env.WEB_ORIGIN; else process.env.WEB_ORIGIN = previousOrigin;
+  }
 });
 
 test("a closed PayPal checkout cannot be captured or grant access from a late event", async () => {
@@ -68,6 +92,7 @@ test("checkout remains unavailable by default and checks workspace ownership fir
     await assert.rejects(service.createCheckout("w", "u", "PRO"), /Paid plans are not available/);
     assert.equal(checked, true);
     await assert.rejects(service.createCheckout("w", "u", "FREE"), /valid plan/);
+    await assert.rejects(service.createCheckout("w", "u", "STARTER", undefined, undefined, "card"), /valid payment method/);
   } finally { if (prior === undefined) delete process.env.PAYOS_CHECKOUT_ENABLED; else process.env.PAYOS_CHECKOUT_ENABLED = prior; }
 });
 
@@ -142,12 +167,12 @@ test("a verified payOS registration sample for an unknown order grants no access
   assert.equal(lookedUp, false);
 });
 
-test("a payOS notification never settles a card order", async () => {
+test("a payOS notification never settles an order from a different provider", async () => {
   let fetched = false;
   class TestBilling extends BillingService {
     protected override client() { return { webhooks: { verify: async () => ({ orderCode: 123, amount: 99000, currency: "VND", code: "00", paymentLinkId: "sample" }) }, paymentRequests: { get: async () => { fetched = true; throw new Error("must not call"); } } } as unknown as PayOS; }
   }
-  const service = new TestBilling({ paymentOrder: { findUnique: async () => ({ provider: "LEMON" }) } } as never, {} as never);
+  const service = new TestBilling({ paymentOrder: { findUnique: async () => ({ provider: "RETIRED_PROVIDER" }) } } as never, {} as never);
   assert.deepEqual(await service.handleWebhook({}), { received: true });
   assert.equal(fetched, false);
 });

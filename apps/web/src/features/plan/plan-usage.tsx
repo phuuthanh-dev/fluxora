@@ -59,7 +59,7 @@ export function PlanUsagePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [checkoutAvailable, setCheckoutAvailable] = useState(false);
-  const [methods, setMethods] = useState<{ bank: boolean; card: boolean; paypal?: boolean; paypalPrices?: { STARTER: number; PRO: number } }>({ bank: false, card: false });
+  const [methods, setMethods] = useState<{ bank: boolean; paypal?: boolean; paypalPrices?: { STARTER: number; PRO: number } }>({ bank: false });
   const [paymentState, setPaymentState] = useState<"loading" | "none" | "pending" | "unknown">("loading");
   const [usageRevision, setUsageRevision] = useState(0);
   const onPaymentConfirmed = useCallback(() => setUsageRevision((value) => value + 1), []);
@@ -68,10 +68,10 @@ export function PlanUsagePage() {
     if (!workspaceId) return;
     const controller = new AbortController();
     setCheckoutAvailable(false);
-    setMethods({ bank: false, card: false });
+    setMethods({ bank: false });
     setPaymentState("loading");
-    void apiRequest<{ available: boolean; methods?: { bank: boolean; card: boolean; paypal?: boolean; paypalPrices?: { STARTER: number; PRO: number } } }>(`/workspaces/${encodeURIComponent(workspaceId)}/billing/availability`, { signal: controller.signal })
-      .then((result) => { if (!controller.signal.aborted) { setCheckoutAvailable(result.available === true); setMethods(result.methods ?? { bank: result.available === true, card: false }); } })
+    void apiRequest<{ available: boolean; methods?: { bank: boolean; paypal?: boolean; paypalPrices?: { STARTER: number; PRO: number } } }>(`/workspaces/${encodeURIComponent(workspaceId)}/billing/availability`, { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) { setCheckoutAvailable(result.available === true); setMethods(result.methods ?? { bank: result.available === true }); } })
       .catch(() => { /* Checkout stays unavailable when status cannot be verified. */ });
     return () => controller.abort();
   }, [workspaceId]);

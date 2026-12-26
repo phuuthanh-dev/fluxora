@@ -57,11 +57,6 @@ export class BillingController {
   @Post("billing/payos/webhook") @HttpCode(200) @Header("Cache-Control", "no-store")
   webhook(@Body() body: unknown) { return this.billing.handleWebhook(body); }
 
-  @Post("billing/lemon/webhook") @HttpCode(200) @Header("Cache-Control", "no-store")
-  lemonWebhook(@Req() req: RawBodyRequest<Request>, @Body() body: unknown) {
-    return this.billing.handleLemonWebhook(req.rawBody, req.get("X-Signature"), body);
-  }
-
   @Post("billing/paypal/webhook") @HttpCode(200) @Header("Cache-Control", "no-store")
   paypalWebhook(@Req() req: RawBodyRequest<Request>) {
     return this.billing.handlePayPalWebhook(req.rawBody, {
