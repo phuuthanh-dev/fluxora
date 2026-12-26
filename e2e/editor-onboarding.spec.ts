@@ -416,8 +416,9 @@ test("node library and editor menus support keyboard-only navigation", async ({ 
   const discordApp = page.getByRole("button", { name: /Open Discord/ });
   await expect(discordApp).toBeFocused();
   await page.keyboard.press("Enter");
-  const discordOperation = page.getByRole("button", { name: /Discord: Send webhook message/ });
+  const discordOperation = page.getByRole("button", { name: "Discord: Send message Send message" });
   await expect(discordOperation).toBeFocused();
+  await expect(page.getByRole("button", { name: /Discord: Send webhook message/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(discordApp).toBeFocused();
   await page.keyboard.press("Escape");
