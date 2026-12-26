@@ -33,6 +33,7 @@ export function liveCredentialRequirements(graph: WorkflowGraph, triggerNodeId?:
     if (node.type === "action.slack.webhook") return [{ nodeId: node.id, provider: CredentialProvider.SLACK_WEBHOOK, credentialId }];
     if (node.type === "action.slack.message" || node.type === "action.slack.update-message" || node.type === "trigger.slack.event") return [{ nodeId: node.id, provider: CredentialProvider.SLACK_OAUTH, credentialId }];
     if (node.type === "action.discord.webhook") return [{ nodeId: node.id, provider: CredentialProvider.DISCORD_WEBHOOK, credentialId }];
+    if (node.type.startsWith("action.discord.")) return [{ nodeId: node.id, provider: CredentialProvider.DISCORD_BOT, credentialId }];
     if (node.type === "action.telegram.message" || node.type === "action.telegram.reply" || node.type === "action.telegram.edit-message") return [{ nodeId: node.id, provider: CredentialProvider.TELEGRAM_BOT, credentialId }];
     if (node.type === "action.email") return [{ nodeId: node.id, provider: CredentialProvider.SMTP, credentialId }];
     if (node.type === "action.gemini") return [{ nodeId: node.id, provider: CredentialProvider.GEMINI, credentialId }];

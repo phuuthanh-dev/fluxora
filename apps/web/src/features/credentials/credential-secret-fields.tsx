@@ -34,6 +34,7 @@ const fields: Partial<Record<CredentialProvider, SecretField[]>> = {
   GOOGLE_CHAT_WEBHOOK: [{ key: "webhookUrl", label: "Webhook URL", secret: true }],
   SLACK_WEBHOOK: [{ key: "webhookUrl", label: "Slack incoming webhook URL", secret: true }],
   DISCORD_WEBHOOK: [{ key: "webhookUrl", label: "Webhook URL", secret: true }],
+  DISCORD_BOT: [{ key: "botToken", label: "Bot token", secret: true }],
   TELEGRAM_BOT: [{ key: "botToken", label: "Bot token", secret: true }],
   GITLAB: [{ key: "token", label: "GitLab personal access token", secret: true, hint: "gitlab.com: read_api for reads; api for creating issues and comments." }],
   GITHUB: [{ key: "token", label: "GitHub token", secret: true }],

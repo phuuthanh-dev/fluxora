@@ -3,6 +3,7 @@ import { airtableAccessToken, requireAirtableTarget, saveAirtableAuthorization, 
 import { jiraAccountHash } from "./jira-privacy-attribution";
 import { isNotionOAuth, requireNotionReconnect, runNotionAuthorized, saveNotionAuthorization, type NotionAuthorization } from "./notion-oauth";
 import { validGitLabToken } from "../execution/gitlab";
+import { validDiscordBotToken } from "../execution/discord-bot-api";
 import { resolveShopifyCredential, validShopifyCredential } from "../execution/shopify-credential";
 import { CredentialProvider, ExecutionStatus, type Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
@@ -683,6 +684,10 @@ function requiredEnv(name: "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET") {
 }
 
 function validateCredentialPayload(provider: CredentialProvider, data: Record<string, unknown>) {
+  if (provider === CredentialProvider.DISCORD_BOT) {
+    if (Object.keys(data).some((key) => key !== "botToken") || !validDiscordBotToken(data.botToken)) throw new BadRequestException({ code: "INVALID_INPUT", message: "Enter a valid value." });
+    return;
+  }
   if (provider === CredentialProvider.SHOPIFY) { if (!validShopifyCredential(data)) throw new BadRequestException({ code: "INVALID_INPUT", message: "Shopify connection is invalid." }); return; }
   if (provider === CredentialProvider.GITLAB) { if (!validGitLabToken(data.token)) throw new BadRequestException({ code: "INVALID_INPUT", message: "Enter a valid GitLab personal access token." }); return; }
   if (provider === CredentialProvider.RIOT) {

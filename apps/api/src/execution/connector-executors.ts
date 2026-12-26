@@ -43,6 +43,7 @@ import { executeGoogleCalendar, executeGoogleCalendarAvailability, executeGoogle
 import { executeGoogleChatEdit, executeGoogleChatOAuth } from "./google-chat-oauth";
 import { executeSlackOAuth } from "./slack-oauth";
 import { executeTelegramMessageOperation } from "./telegram-message-operations";
+import { executeDiscordBotMessageOperation } from "./discord-bot-messages";
 import { executeGitHubGetIssue, executeGitHubGetPullRequest, executeGitHubListIssues, executeGitHubListPullRequests } from "./github-read";
 import { executeGitHubUpdateIssue } from "./github-update-issue";
 import { executeAirtable } from "./airtable";
@@ -83,6 +84,12 @@ const executors = {
   },
   "action.google-chat.webhook": ({ config, mode, workspaceId, credentials }) => executeGoogleChatWebhook(config, mode, workspaceId, credentials),
   "action.discord.webhook": ({ config, mode, workspaceId, credentials }) => executeDiscordWebhook(config, mode, workspaceId, credentials),
+  "action.discord.get-message": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("get-message", config, mode, workspaceId, credentials),
+  "action.discord.list-messages": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("list-messages", config, mode, workspaceId, credentials),
+  "action.discord.send-message": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("send-message", config, mode, workspaceId, credentials),
+  "action.discord.edit-message": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("edit-message", config, mode, workspaceId, credentials),
+  "action.discord.delete-message": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("delete-message", config, mode, workspaceId, credentials),
+  "action.discord.add-reaction": ({ config, mode, workspaceId, credentials }) => executeDiscordBotMessageOperation("add-reaction", config, mode, workspaceId, credentials),
   "action.slack.webhook": ({ config, mode, workspaceId, credentials }) => executeSlackWebhook(config, mode, workspaceId, credentials),
   "action.slack.message": ({ config, mode, workspaceId, credentials }) => executeSlackOAuth(config, mode, workspaceId, credentials),
   "action.slack.update-message": ({ config, mode, workspaceId, credentials }) => executeSlackOAuth(config, mode, workspaceId, credentials, undefined, "update"),

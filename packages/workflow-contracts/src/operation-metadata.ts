@@ -3,7 +3,7 @@ import { workflowNodeTypes, type DataTransformNodeType, type ExecutableWorkflowN
 /** Descriptive metadata only: it must not authorize execution or determine retry policy. */
 export type OperationCredentialProvider =
   | "GOOGLE" | "STEAM" | "GOOGLE_CHAT_WEBHOOK" | "GOOGLE_CHAT_OAUTH" | "GMAIL" | "GOOGLE_CALENDAR"
-  | "AIRTABLE" | "SHOPIFY" | "JIRA" | "MONGODB" | "NOTION" | "POSTGRES" | "HTTP" | "DISCORD_WEBHOOK" | "SLACK_WEBHOOK" | "SLACK_OAUTH" | "TELEGRAM_BOT" | "GITHUB" | "GITLAB"
+  | "AIRTABLE" | "SHOPIFY" | "JIRA" | "MONGODB" | "NOTION" | "POSTGRES" | "HTTP" | "DISCORD_WEBHOOK" | "DISCORD_BOT" | "SLACK_WEBHOOK" | "SLACK_OAUTH" | "TELEGRAM_BOT" | "GITHUB" | "GITLAB"
   | "SMTP" | "GEMINI" | "OPENAI" | "TRELLO" | "SENTRY" | "VERCEL" | "SUPABASE" | "REDDIT" | "RIOT";
 
 export type OperationAuth =
@@ -164,6 +164,12 @@ const definitions = {
   "action.google-chat.reply": executable(credential("GOOGLE_CHAT_OAUTH"), "write", fields("delivered", "provider", "destination", "messageId", "sentAt", "threadName")),
   "action.google-chat.edit-message": executable(credential("GOOGLE_CHAT_OAUTH"), "write", fields("updated", "messageId")),
   "action.discord.webhook": executable(credential("DISCORD_WEBHOOK"), "write", notificationReceipt),
+  "action.discord.get-message": executable(credential("DISCORD_BOT"), "read", fields("operation", "message")),
+  "action.discord.list-messages": executable(credential("DISCORD_BOT"), "read", fields("operation", "messages", "nextCursor"), { kind: "continuation", input: "before", next: "nextCursor", preserve: ["credentialId", "channelId", "limit"] }),
+  "action.discord.send-message": executable(credential("DISCORD_BOT"), "write", fields("operation", "message")),
+  "action.discord.edit-message": executable(credential("DISCORD_BOT"), "write", fields("operation", "message")),
+  "action.discord.delete-message": executable(credential("DISCORD_BOT"), "write", fields("operation", "channelId", "messageId", "completed")),
+  "action.discord.add-reaction": executable(credential("DISCORD_BOT"), "write", fields("operation", "channelId", "messageId", "completed")),
   "action.slack.webhook": executable(credential("SLACK_WEBHOOK"), "write", fields("delivered", "provider", "destination", "sentAt", "mode")),
   "action.slack.message": executable(credential("SLACK_OAUTH"), "write", fields("delivered", "provider", "destination", "messageId", "sentAt", "mode")),
   "action.slack.update-message": executable(credential("SLACK_OAUTH"), "write", fields("delivered", "provider", "destination", "messageId", "sentAt", "mode")),

@@ -28,3 +28,11 @@ export const discordWebhook: ConfigRules = {
   embeds: { schema: embeds, message: "Discord embeds must be a JSON array." },
   allowedMentions: { schema: mentions, message: "Enter valid Discord allowed mentions." },
 };
+
+const id = { schema: z.string().refine((value) => /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n), required: true, message: "Enter a valid value." };
+const text = { schema: z.string().min(1).max(2000).refine((value) => !!value.trim()), required: true, message: "Enter a valid value." };
+export const discordGetMessage: ConfigRules = { channelId: id, messageId: id };
+export const discordListMessages: ConfigRules = { channelId: id, limit: { schema: z.number().int().min(1).max(50), message: "Enter a valid value." }, before: { ...id, required: false, schema: z.union([z.literal(""), id.schema]) } };
+export const discordSendMessage: ConfigRules = { channelId: id, content: text };
+export const discordEditMessage: ConfigRules = { ...discordGetMessage, content: text };
+export const discordAddReaction: ConfigRules = { ...discordGetMessage, emoji: { schema: z.string().min(1).max(128).refine((value) => !!value.trim() && !/[\u0000-\u001f\u007f./\\%]/.test(value)), required: true, message: "Enter a valid value." } };
