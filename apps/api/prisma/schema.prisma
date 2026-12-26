@@ -211,14 +211,14 @@ model PaymentOrder {
   createdAt       DateTime  @default(now())
   paidAt          DateTime?
   workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  lemonPayments   LemonPayment[]
+  archivedCardPayments ArchivedCardPayment[]
   legacyPayments  LegacyPayment[]
 
   @@index([workspaceId, createdAt])
 }
 
-// Minimal, durable correlation for signed Lemon events; never store webhook payloads.
-model LemonPayment {
+// Retained historical payment records; no active checkout uses this model.
+model ArchivedCardPayment {
   providerOrderId String       @id
   paymentOrderId  String
   status          String
@@ -227,6 +227,7 @@ model LemonPayment {
   paymentOrder    PaymentOrder @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
 
   @@index([paymentOrderId, status])
+  @@map("LemonPayment")
 }
 
 // Retained historical payment records; no active provider uses this model.

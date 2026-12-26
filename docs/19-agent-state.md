@@ -1,5 +1,9 @@
 # Agent Current State Gate
 
+## Payment provider cleanup
+
+- Supported checkout methods are payOS and PayPal. Historical payment data remains mapped without changing applied migrations; unresolved orders from retired providers require support review and cannot resume through an active provider. See `56-payos-checkout.md` for existing operator boundaries.
+
 ## Trigger qualification and visibility — 2026-11-22
 
 - In the approved Airtable test base, a production workflow detected one newly created record and one later update as separate successful scheduled executions. The workflow was deactivated afterward. The production observation exposed a scheduler phase-alignment delay: a one-minute poll could take almost two minutes. The fix scans more frequently while retaining the checkpoint's due-time claim, so it does not make provider requests before the configured interval. Sustained operation and independent-account isolation remain unverified.
@@ -59,7 +63,7 @@
 
 - PR #154 merged as `406a484800601004bfa310573e623d43133d2d94`. The PR and main quality gates, including both E2E shards, passed; production deployment succeeded. Read-only checks confirmed that the API, web and worker use that image, the historical-deduplication migration is applied, and web, API liveness and readiness returned HTTP 200. These checks do not prove 100-user capacity or sustained reliability.
 - Historical Remove Duplicates is available alongside current-input comparison; the specific differences from n8n and downstream-failure behavior are documented in `57-google-docs-remove-duplicates.md`. Google Docs Create/Get/Update was already released and individually qualified against synthetic documents, not every provider/account case.
-- PayOS and PayPal are enabled; Lemon checkout is disabled. A real PayPal Starter renewal matched a completed capture and a 30-day extension. The owner selected manual reconciliation for abandoned or uncertain checkout, with no customer cancellation button. A Pro order still required payer action and had no capture when checked; it was left unchanged. See `56-payos-checkout.md` for the operator boundary.
+- PayOS and PayPal are enabled. A real PayPal Starter renewal matched a completed capture and a 30-day extension. The owner selected manual reconciliation for abandoned or uncertain checkout, with no customer cancellation button. A Pro order still required payer action and had no capture when checked; it was left unchanged. See `56-payos-checkout.md` for the operator boundary.
 - Google OAuth branding is verified; data access remains under review. The owner deferred responding to Google. Representative UI checks identified an existing horizontally overflowing mobile editor; other viewports and states are not universally qualified. The previous tagged images and unidentified volume were retained; independent backups remain outside the requested scope.
 - Local verification used a separate PostgreSQL database and Redis, with the latter stopped afterward. Temporary test artifacts remain identifiable; preserve them and pre-existing changes to `AGENTS.md` and `apps/web/next-env.d.ts` unless authorized to remove them.
 
@@ -80,17 +84,9 @@
 
 ## Google Docs and Remove Duplicates — 2026-11-13 (local, pending release)
 
-- Google Docs Create/Get/Update and current-input Remove Duplicates use existing Google connections, item streams and editor controls. The Google Docs API was enabled with owner approval. A local real-credential check created, appended to and read one test document; Replace and production remain unqualified live. Google data access and Lemon merchant approval remain in review. See `57-google-docs-remove-duplicates.md`.
+- Google Docs Create/Get/Update and current-input Remove Duplicates use existing Google connections, item streams and editor controls. The Google Docs API was enabled with owner approval. A local real-credential check created, appended to and read one test document; Replace and production remain unqualified live. Google data access remains in review. See `57-google-docs-remove-duplicates.md`.
 - Production inventory found 22 GB free and retained the current rollback images and the unidentified volume. No production data was deleted. APT cache cleanup required interactive sudo and was not performed. Preserve pre-existing local `AGENTS.md` and `apps/web/next-env.d.ts` changes.
 - Isolated `npm run verify` passed, including 263 browser tests; a subsequent web typecheck passed after the final inspector help-text change. This entry is not evidence of a PR, merge, deployment, all-provider live test or 100-user capacity.
-
-## Lemon card checkout and reconciliation — 2026-11-13 (local, unreleased)
-
-- Existing payOS remains the bank-transfer provider. Lemon card checkout is separately configured and disabled by default; no Lemon production credentials or webhook were configured in this batch. The store still reports `In Review`.
-- An isolated local Fluxora workspace created a real Lemon Test mode checkout. Lemon delivered a signed webhook to the isolated local API and Starter became active for 30 days. A second payment through the same Test mode checkout produced a separate provider order, which was recorded for duplicate review without extending the workspace term. The owner-approved temporary test webhook was deleted after the test. No live funds moved.
-- Signed Lemon event identifiers are stored before provider verification so a transient API failure can be retried through Check status. Duplicate provider orders, refunds and changed-plan conflicts are retained for support review; never-delivered events require provider-log resend. See `docs/56-payos-checkout.md` for the operator boundary. The Test mode API key was exposed in an earlier tool output and should be rotated.
-- The new payment-method dialog was visually inspected on desktop light and 390px light/dark using a synthetic local account. The full-site audit and live card qualification are not implied. Lemon's store approval, live product/configuration review and operational support readiness remain required before enabling production card checkout.
-- Final isolated `npm run verify` passed: 1,214 API tests passed with 32 optional skips, 78 web tests passed and 262 E2E tests passed. The database, Redis and webhook test path were isolated from production; schedulers were disabled.
 
 ## Full-price paid upgrade — 2026-11-13 (local, unreleased)
 

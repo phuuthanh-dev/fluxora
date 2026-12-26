@@ -160,7 +160,7 @@ test("customer can select a payment method and see the PayPal USD price", async 
     const data: Record<string, unknown> = {
       "/api/v1/workspaces": { workspaces: [{ id: "space-1", name: "Sample workspace", role: "OWNER" }] },
       "/api/v1/workspaces/space-1/plan-usage": { plan: "FREE", trialExpiresAt: null, periodStart: "2026-11-01T00:00:00.000Z", periodEnd: "2026-12-01T00:00:00.000Z", retainedRuns: 0, trackedRuns: 0, meterComplete: true, activeWorkflows: 0, catalog },
-      "/api/v1/workspaces/space-1/billing/availability": { available: true, methods: { bank: true, card: true, paypal: true, paypalPrices: { STARTER: 388, PRO: 779 } } },
+      "/api/v1/workspaces/space-1/billing/availability": { available: true, methods: { bank: true, paypal: true, paypalPrices: { STARTER: 388, PRO: 779 } } },
       "/api/v1/workspaces/space-1/billing/orders/latest": { order: null },
       "/api/v1/auth/me": { user: { displayName: "Owner", email: "owner@example.test", avatarColor: "lime" } },
       "/api/v1/auth/identities": { identities: [] }, "/api/v1/auth/providers": { google: false, github: false, steam: false },
@@ -174,8 +174,9 @@ test("customer can select a payment method and see the PayPal USD price", async 
   await dialog.getByRole("button", { name: "Continue to payment" }).click();
   await expect(dialog.getByRole("alert")).toBeVisible();
   expect(checkoutBody).toEqual({ plan: "STARTER", method: "paypal" });
-  await dialog.getByLabel("Bank card").check();
+  await expect(dialog.getByLabel("Bank card")).toHaveCount(0);
+  await dialog.getByLabel("Bank transfer").check();
   await dialog.getByRole("button", { name: "Continue to payment" }).click();
   await expect(dialog.getByRole("alert")).toBeVisible();
-  expect(checkoutBody).toEqual({ plan: "STARTER", method: "card" });
+  expect(checkoutBody).toEqual({ plan: "STARTER", method: "bank" });
 });
