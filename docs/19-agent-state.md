@@ -1,5 +1,12 @@
 # Agent Current State Gate
 
+## Discord bot messages — local live verification
+
+- The existing Discord webhook remains available. A separate workspace-owned bot connection supports bounded get/list/send/edit/delete/reaction message operations; server/channel discovery and operation setup reuse existing editor and credential patterns. Writes with uncertain outcomes are not automatically retried. User-visible wording was approved by the owner.
+- The owner installed the Fluxora QA bot in the selected Discord server and saved its credential in an isolated local workspace. Server/channel discovery and real send, get, bounded list, edit and reaction operations succeeded against the single authorized test message. Delete was covered by mocked tests, not exercised against Discord; the bot has no manage-messages permission. Production behavior remains unverified. payOS and PayPal are outside this change.
+- The connection form and editor were inspected in light/dark on desktop and mobile. An incorrect Jira-specific hint found in the Discord channel picker was removed, checked again visually, and covered by a browser regression test.
+- n8n groups Discord actions by resource and supports message get/get-many/delete/react/send. This slice stays within the approved bot-message scope and adds no Gateway trigger or moderation system. Discord permissions, message-content access and rate limits remain provider-dependent. See Discord's [message API](https://docs.discord.com/developers/resources/message), [user API](https://docs.discord.com/developers/resources/user) and [n8n Discord documentation](https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.discord/).
+
 ## Payment provider cleanup
 
 - Supported checkout methods are payOS and PayPal. Historical payment data remains mapped without changing applied migrations; unresolved orders from retired providers require support review and cannot resume through an active provider. See `56-payos-checkout.md` for existing operator boundaries.

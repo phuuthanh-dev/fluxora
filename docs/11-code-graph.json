@@ -512,6 +512,7 @@
         "apps/api/src/credentials/credential-vault.service.ts",
         "apps/api/src/credentials/credential.controller.ts",
         "apps/api/src/credentials/credential.service.ts",
+        "apps/api/src/credentials/discord-resource.controller.ts",
         "apps/api/src/credentials/gemini-resource.controller.ts",
         "apps/api/src/credentials/github-resource.controller.ts",
         "apps/api/src/credentials/github-resource.service.ts",
@@ -548,6 +549,7 @@
         "apps/api/src/credentials/jira-privacy-attribution.ts",
         "apps/api/src/credentials/notion-oauth.ts",
         "apps/api/src/database/prisma.service.ts",
+        "apps/api/src/execution/discord-bot-api.ts",
         "apps/api/src/execution/gitlab.ts",
         "apps/api/src/execution/mongodb-find.ts",
         "apps/api/src/execution/node-failure.ts",
@@ -561,6 +563,21 @@
         "@nestjs/common",
         "@prisma/client",
         "node:crypto"
+      ]
+    },
+    {
+      "id": "apps/api/src/credentials/discord-resource.controller.ts",
+      "boundary": "api",
+      "internalImports": [
+        "apps/api/src/auth/authenticated-request.ts",
+        "apps/api/src/auth/authentication.guard.ts",
+        "apps/api/src/credentials/credential.service.ts",
+        "apps/api/src/execution/discord-bot-resources.ts",
+        "apps/api/src/execution/node-failure.ts"
+      ],
+      "externalImports": [
+        "@nestjs/common",
+        "@prisma/client"
       ]
     },
     {
@@ -986,6 +1003,7 @@
         "apps/api/src/credentials/credential.service.ts",
         "apps/api/src/execution/airtable.ts",
         "apps/api/src/execution/connector-config.ts",
+        "apps/api/src/execution/discord-bot-messages.ts",
         "apps/api/src/execution/gemini-text.ts",
         "apps/api/src/execution/github-read.ts",
         "apps/api/src/execution/github-update-issue.ts",
@@ -1049,6 +1067,40 @@
       "externalImports": [
         "@workflow/contracts"
       ]
+    },
+    {
+      "id": "apps/api/src/execution/discord-bot-api.ts",
+      "boundary": "api",
+      "internalImports": [
+        "apps/api/src/execution/node-failure.ts",
+        "apps/api/src/execution/outbound-url-policy.ts",
+        "apps/api/src/execution/provider-credential-safety.ts",
+        "apps/api/src/execution/provider-request-policy.ts"
+      ],
+      "externalImports": []
+    },
+    {
+      "id": "apps/api/src/execution/discord-bot-messages.ts",
+      "boundary": "api",
+      "internalImports": [
+        "apps/api/src/credentials/credential.service.ts",
+        "apps/api/src/execution/discord-bot-api.ts",
+        "apps/api/src/execution/node-failure.ts",
+        "apps/api/src/execution/provider-request-policy.ts"
+      ],
+      "externalImports": [
+        "@prisma/client",
+        "@workflow/contracts"
+      ]
+    },
+    {
+      "id": "apps/api/src/execution/discord-bot-resources.ts",
+      "boundary": "api",
+      "internalImports": [
+        "apps/api/src/execution/discord-bot-api.ts",
+        "apps/api/src/execution/node-failure.ts"
+      ],
+      "externalImports": []
     },
     {
       "id": "apps/api/src/execution/execution-events.service.ts",
@@ -5796,6 +5848,10 @@
     },
     {
       "from": "apps/api/src/credentials/credential.module.ts",
+      "to": "apps/api/src/credentials/discord-resource.controller.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/credential.module.ts",
       "to": "apps/api/src/credentials/gemini-resource.controller.ts"
     },
     {
@@ -5904,6 +5960,10 @@
     },
     {
       "from": "apps/api/src/credentials/credential.service.ts",
+      "to": "apps/api/src/execution/discord-bot-api.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/credential.service.ts",
       "to": "apps/api/src/execution/gitlab.ts"
     },
     {
@@ -5933,6 +5993,26 @@
     {
       "from": "apps/api/src/credentials/credential.service.ts",
       "to": "apps/api/src/workspaces/workspace.service.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/discord-resource.controller.ts",
+      "to": "apps/api/src/auth/authenticated-request.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/discord-resource.controller.ts",
+      "to": "apps/api/src/auth/authentication.guard.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/discord-resource.controller.ts",
+      "to": "apps/api/src/credentials/credential.service.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/discord-resource.controller.ts",
+      "to": "apps/api/src/execution/discord-bot-resources.ts"
+    },
+    {
+      "from": "apps/api/src/credentials/discord-resource.controller.ts",
+      "to": "apps/api/src/execution/node-failure.ts"
     },
     {
       "from": "apps/api/src/credentials/gemini-resource.controller.ts",
@@ -6356,6 +6436,10 @@
     },
     {
       "from": "apps/api/src/execution/connector-executors.ts",
+      "to": "apps/api/src/execution/discord-bot-messages.ts"
+    },
+    {
+      "from": "apps/api/src/execution/connector-executors.ts",
       "to": "apps/api/src/execution/gemini-text.ts"
     },
     {
@@ -6548,6 +6632,46 @@
     },
     {
       "from": "apps/api/src/execution/data-transform.ts",
+      "to": "apps/api/src/execution/node-failure.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-api.ts",
+      "to": "apps/api/src/execution/node-failure.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-api.ts",
+      "to": "apps/api/src/execution/outbound-url-policy.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-api.ts",
+      "to": "apps/api/src/execution/provider-credential-safety.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-api.ts",
+      "to": "apps/api/src/execution/provider-request-policy.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-messages.ts",
+      "to": "apps/api/src/credentials/credential.service.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-messages.ts",
+      "to": "apps/api/src/execution/discord-bot-api.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-messages.ts",
+      "to": "apps/api/src/execution/node-failure.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-messages.ts",
+      "to": "apps/api/src/execution/provider-request-policy.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-resources.ts",
+      "to": "apps/api/src/execution/discord-bot-api.ts"
+    },
+    {
+      "from": "apps/api/src/execution/discord-bot-resources.ts",
       "to": "apps/api/src/execution/node-failure.ts"
     },
     {

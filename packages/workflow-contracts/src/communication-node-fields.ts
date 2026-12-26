@@ -1,6 +1,19 @@
 import type { WorkflowNodeType } from "./index";
 import type { NodeConfigurationField } from "./node-configuration-fields";
 
+function discordBotFields(operation: "get-message" | "list-messages" | "send-message" | "edit-message" | "delete-message" | "add-reaction"): NodeConfigurationField[] {
+  const fields: NodeConfigurationField[] = [
+    { kind: "credential", key: "credentialId", label: "Discord bot", providers: ["DISCORD_BOT"] },
+    { kind: "resource", key: "guildId", label: "Server", resource: "discord-server", credentialKey: "credentialId", placeholder: "Search servers" },
+    { kind: "resource", key: "channelId", label: "Channel", resource: "discord-channel", credentialKey: "credentialId", dependencyKey: "guildId", placeholder: "Search channels" },
+  ];
+  if (!["list-messages", "send-message"].includes(operation)) fields.push({ kind: "text", key: "messageId", label: "Message" });
+  if (["send-message", "edit-message"].includes(operation)) fields.push({ kind: "textarea", key: "content", label: "Content" });
+  if (operation === "add-reaction") fields.push({ kind: "text", key: "emoji", label: "Emoji" });
+  if (operation === "list-messages") fields.push({ kind: "number", key: "limit", label: "Limit", fallbackValue: 20 }, { kind: "text", key: "before", label: "Before (optional)" });
+  return fields;
+}
+
 /** Inspector descriptors only; backend validation remains authoritative. */
 export const communicationNodeFields = {
   "trigger.slack.event": (): NodeConfigurationField[] => [
@@ -41,6 +54,12 @@ export const communicationNodeFields = {
       { kind: "textarea", key: "embeds", label: "Embeds JSON (optional)" },
       { kind: "textarea", key: "allowedMentions", label: "Allowed mentions JSON (optional)" },
     ],
+  "action.discord.get-message": () => discordBotFields("get-message"),
+  "action.discord.list-messages": () => discordBotFields("list-messages"),
+  "action.discord.send-message": () => discordBotFields("send-message"),
+  "action.discord.edit-message": () => discordBotFields("edit-message"),
+  "action.discord.delete-message": () => discordBotFields("delete-message"),
+  "action.discord.add-reaction": () => discordBotFields("add-reaction"),
   "action.email": (): NodeConfigurationField[] => [
       { kind: "credential", key: "credentialId", label: "SMTP credential", providers: ["SMTP"] },
       { kind: "text", key: "to", label: "To (comma-separated)" },

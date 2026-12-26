@@ -127,6 +127,7 @@ function providerLabel(provider: CredentialProvider) {
     AIRTABLE: "Airtable",
     GOOGLE_CHAT_WEBHOOK: "Google Chat",
     DISCORD_WEBHOOK: "Discord",
+    DISCORD_BOT: "Discord bot",
     SLACK_WEBHOOK: "Slack",
     SLACK_OAUTH: "Slack workspace",
     TELEGRAM_BOT: "Telegram",
@@ -1123,6 +1124,11 @@ function NodeInspector({ node, execution, credentials, workspaceId, workflowId, 
   const updateConfig = (key: string, value: unknown) => {
     const config = effectiveNodeType === "action.google-drive" ? resetDrivePageToken(node.data.config, key, value) : { ...node.data.config, [key]: value };
     if (value === undefined) delete config[key];
+    if (effectiveNodeType.startsWith("action.discord.") && effectiveNodeType !== "action.discord.webhook" && node.data.config[key] !== value) {
+      if (key === "credentialId") config.guildId = "";
+      if (["credentialId", "guildId"].includes(key)) config.channelId = "";
+      if (["credentialId", "guildId", "channelId"].includes(key)) { if ("messageId" in config) config.messageId = ""; if ("before" in config) config.before = ""; }
+    }
     if (effectiveNodeType === "trigger.google-sheets.row" && key === "sheetName" && node.data.config[key] !== value) config.keyColumn = "";
     if (["trigger.notion.page", "trigger.google-drive.file", "trigger.google-sheets.row"].includes(effectiveNodeType) && node.data.config[key] !== value && (key === "credentialId" || key === "resourceType" || (effectiveNodeType === "trigger.google-sheets.row" && key === "resourceId"))) {
       if (key !== "resourceId") config.resourceId = "";
@@ -1289,6 +1295,9 @@ function NodeInspector({ node, execution, credentials, workspaceId, workflowId, 
       {effectiveNodeType === "action.shopify.create-order" && <Status tone="info" className="inspector-note">Create one order line; inventory is not reserved and confirmations are not sent.</Status>}
       {effectiveNodeType === "action.shopify.update-order" && <Status tone="info" className="inspector-note">Leave empty to clear the order note.</Status>}
       {["action.shopify.delete-order", "action.shopify.delete-product"].includes(effectiveNodeType) && <Status tone="warning" className="inspector-note">Deleting an order or product cannot be undone.</Status>}
+      {effectiveNodeType === "action.discord.delete-message" && <Status tone="warning" className="inspector-note">Deleting a message cannot be undone.</Status>}
+      {effectiveNodeType === "action.discord.edit-message" && <Status tone="info" className="inspector-note">Only messages sent by the bot can be edited.</Status>}
+      {["action.discord.get-message", "action.discord.list-messages"].includes(effectiveNodeType) && <Status tone="info" className="inspector-note">Message content may be unavailable if the bot lacks the required access.</Status>}
       {effectiveNodeType === "action.remove-duplicates" && node.data.config.operation === "history" && <Status tone="info" className="inspector-note">Live runs remember values when this node runs, even if a later step fails. Test runs do not change the saved history.</Status>}
       {effectiveNodeType === "action.remove-duplicates" && node.data.config.operation === "clear" && <Status tone="warning" className="inspector-note">Every live run through this node clears the selected history. Test runs leave it unchanged.</Status>}
       {effectiveNodeType === "action.google-docs.update" && <Status tone="info" className="inspector-note">{node.data.config.operation === "replace" ? "Replaces matching text in all document tabs." : "Appends text to the first document tab."}</Status>}

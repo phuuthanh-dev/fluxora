@@ -99,7 +99,7 @@ export const appCatalog: AppDefinition[] = [
   { id: "riot-lor", label: "Legends of Runeterra", description: "Player data requires approved Riot access and player opt-in.", icon: "riot-lor", category: "data", aliases: ["riot", "lor", "runeterra"] },
   { id: "riot-2xko", label: "2XKO", description: "Player data requires approved Riot access and player opt-in.", icon: "riot-2xko", category: "data", aliases: ["riot", "2xko"] },
   { id: "google-chat", label: "Google Chat", description: "Send messages to Google Chat spaces.", icon: "google-chat", category: "communication", aliases: ["chat", "notification"] },
-  { id: "discord", label: "Discord", description: "Send messages through Discord webhooks.", icon: "discord", category: "communication", aliases: ["notification", "webhook"] },
+  { id: "discord", label: "Discord", description: "Discord", icon: "discord", category: "communication", aliases: ["notification", "webhook", "bot"] },
   { id: "telegram", label: "Telegram", description: "Send messages with the Telegram Bot API.", icon: "telegram", category: "communication", aliases: ["bot", "notification"] },
   { id: "google-drive", label: "Google Drive", description: "Search, read, upload, and download files.", icon: "google-drive", category: "productivity", aliases: ["files", "workspace"] },
   { id: "google-docs", label: "Google Docs", description: "Create, read, and update documents.", icon: "google-docs", category: "productivity", aliases: ["documents", "workspace"] },
@@ -162,6 +162,11 @@ export const nodeCatalog: NodeDefinition[] = [
     type: `action.airtable.${operation}`, label: `Airtable · ${label}`, description: `${label} in a selected Airtable base.`, category: "action", libraryGroup: "productivity", appId: "airtable", operationId: operation, operationLabel: label, operationKind: operation === "list-records" || operation === "get-record" ? "search" : "action", icon: "airtable", available: true,
     defaultConfig: { credentialId: "", baseId: "", tableId: "", ...(operation === "list-records" ? { pageSize: 20, cursor: "" } : {}), ...(operation === "get-record" || operation === "update-record" ? { recordId: "" } : {}), ...(operation === "create-record" || operation === "update-record" ? { fields: [] } : {}) },
     configurationFields: getSharedNodeConfigurationFields(`action.airtable.${operation}`),
+  })),
+  ...([ ["get-message", "Get message"], ["list-messages", "List messages"], ["send-message", "Send message"], ["edit-message", "Edit message"], ["delete-message", "Delete message"], ["add-reaction", "Add reaction"] ] as const).map(([operation, label]): NodeDefinition => ({
+    type: `action.discord.${operation}`, label: `Discord · ${label}`, description: label, category: "action", libraryGroup: "communication", appId: "discord", operationId: operation, operationLabel: label, operationKind: operation === "get-message" || operation === "list-messages" ? "search" : "action", icon: "discord", available: true,
+    defaultConfig: { credentialId: "", guildId: "", channelId: "", ...(!["list-messages", "send-message"].includes(operation) ? { messageId: "" } : {}), ...(["send-message", "edit-message"].includes(operation) ? { content: "" } : {}), ...(operation === "add-reaction" ? { emoji: "" } : {}), ...(operation === "list-messages" ? { limit: 20, before: "" } : {}) },
+    configurationFields: getSharedNodeConfigurationFields(`action.discord.${operation}`),
   })),
   {
     type: "action.riot-tft", label: "Teamfight Tactics", description: "Read TFT post-game data from Riot.",

@@ -26,10 +26,11 @@ import { GmailResourceController } from "./gmail-resource.controller";
 import { SlackOAuthController } from "./slack-oauth.controller";
 import { SlackOAuthStateService } from "./slack-oauth-state.service";
 import { SlackResourceController } from "./slack-resource.controller";
+import { DiscordResourceController } from "./discord-resource.controller";
 
 @Module({
   imports: [AuthModule, WorkspaceModule],
-  controllers: [AirtableOAuthController, AirtableResourceController, JiraOAuthController, NotionOAuthController, CredentialController, GoogleOAuthController, SlackOAuthController, SlackResourceController, GitHubResourceController, GoogleResourceController, GeminiResourceController, OpenAIResourceController, ConnectorResourceController, GoogleCalendarResourceController, GmailResourceController],
+  controllers: [AirtableOAuthController, AirtableResourceController, JiraOAuthController, NotionOAuthController, CredentialController, GoogleOAuthController, SlackOAuthController, SlackResourceController, DiscordResourceController, GitHubResourceController, GoogleResourceController, GeminiResourceController, OpenAIResourceController, ConnectorResourceController, GoogleCalendarResourceController, GmailResourceController],
   providers: [AirtableOAuthStateService, JiraOAuthStateService, NotionOAuthStateService, CredentialService, CredentialVaultService, GoogleOAuthStateService, SlackOAuthStateService, GitHubResourceService, GoogleResourceService, AccountRequestGuard],
   exports: [CredentialService, CredentialVaultService],
 })

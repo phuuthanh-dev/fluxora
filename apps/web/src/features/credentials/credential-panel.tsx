@@ -11,7 +11,7 @@ import "./credentials.css";
 import { CredentialSecretFields } from "./credential-secret-fields";
 import { NodeIcon, type NodeIconName } from "../workflow/node-icon";
 
-const providerIcons: Record<CredentialProvider, NodeIconName> = { SHOPIFY: "shopify", AIRTABLE: "airtable", GOOGLE: "google", STEAM: "steam", RIOT: "riot-games", GOOGLE_CHAT_WEBHOOK: "google-chat", GOOGLE_CHAT_OAUTH: "google-chat", GMAIL: "gmail", GOOGLE_CALENDAR: "google-calendar", MONGODB: "mongodb", NOTION: "notion", TRELLO: "trello", SENTRY: "sentry", VERCEL: "vercel", SUPABASE: "supabase", REDDIT: "reddit", POSTGRES: "postgres", HTTP: "http", DISCORD_WEBHOOK: "discord", SLACK_WEBHOOK: "slack", SLACK_OAUTH: "slack", TELEGRAM_BOT: "telegram", JIRA: "jira", GITLAB: "gitlab", GITHUB: "github", SMTP: "email", GEMINI: "gemini", OPENAI: "openai" };
+const providerIcons: Record<CredentialProvider, NodeIconName> = { SHOPIFY: "shopify", AIRTABLE: "airtable", GOOGLE: "google", STEAM: "steam", RIOT: "riot-games", GOOGLE_CHAT_WEBHOOK: "google-chat", GOOGLE_CHAT_OAUTH: "google-chat", GMAIL: "gmail", GOOGLE_CALENDAR: "google-calendar", MONGODB: "mongodb", NOTION: "notion", TRELLO: "trello", SENTRY: "sentry", VERCEL: "vercel", SUPABASE: "supabase", REDDIT: "reddit", POSTGRES: "postgres", HTTP: "http", DISCORD_WEBHOOK: "discord", DISCORD_BOT: "discord", SLACK_WEBHOOK: "slack", SLACK_OAUTH: "slack", TELEGRAM_BOT: "telegram", JIRA: "jira", GITLAB: "gitlab", GITHUB: "github", SMTP: "email", GEMINI: "gemini", OPENAI: "openai" };
 
 type CredentialPreset = {
   label: string;
@@ -71,6 +71,7 @@ const credentialPresets: Record<CredentialProvider, CredentialPreset> = {
     data: '{\n  "webhookUrl": ""\n}',
     hint: "Paste the webhook URL from your Discord channel integrations.",
   },
+  DISCORD_BOT: { label: "Discord bot", data: '{\n  "botToken": ""\n}', hint: "Message content may be unavailable if the bot lacks the required access." },
   TELEGRAM_BOT: {
     label: "Telegram bot",
     data: '{\n  "botToken": ""\n}',
@@ -92,7 +93,7 @@ const credentialPresets: Record<CredentialProvider, CredentialPreset> = {
 
 type ProviderOption = { value: CredentialProvider | "EMAIL"; label: string; keywords?: string };
 const providerGroups: { label: string; options: ProviderOption[] }[] = [
-  { label: "Communication", options: [{ value: "EMAIL", label: "Email", keywords: "gmail smtp" }, { value: "GOOGLE_CHAT_OAUTH", label: "Google Chat OAuth" }, { value: "GOOGLE_CHAT_WEBHOOK", label: "Google Chat webhook" }, { value: "DISCORD_WEBHOOK", label: "Discord webhook" }, { value: "SLACK_OAUTH", label: "Slack workspace" }, { value: "SLACK_WEBHOOK", label: "Slack webhook" }, { value: "TELEGRAM_BOT", label: "Telegram bot" }] },
+  { label: "Communication", options: [{ value: "EMAIL", label: "Email", keywords: "gmail smtp" }, { value: "GOOGLE_CHAT_OAUTH", label: "Google Chat OAuth" }, { value: "GOOGLE_CHAT_WEBHOOK", label: "Google Chat webhook" }, { value: "DISCORD_WEBHOOK", label: "Discord webhook" }, { value: "DISCORD_BOT", label: "Discord bot" }, { value: "SLACK_OAUTH", label: "Slack workspace" }, { value: "SLACK_WEBHOOK", label: "Slack webhook" }, { value: "TELEGRAM_BOT", label: "Telegram bot" }] },
   { label: "Productivity", options: [{ value: "GOOGLE", label: "Google Drive / Sheets" }, { value: "GOOGLE_CALENDAR", label: "Google Calendar" }, { value: "NOTION", label: "Notion" }, { value: "AIRTABLE", label: "Airtable" }, { value: "SHOPIFY", label: "Shopify" }, { value: "JIRA", label: "Jira" }, { value: "TRELLO", label: "Trello" }] },
   { label: "Developer & data", options: [{ value: "GITHUB", label: "GitHub connector" }, { value: "GITLAB", label: "GitLab" }, { value: "SENTRY", label: "Sentry" }, { value: "VERCEL", label: "Vercel" }, { value: "SUPABASE", label: "Supabase" }, { value: "MONGODB", label: "MongoDB" }, { value: "POSTGRES", label: "PostgreSQL" }, { value: "HTTP", label: "HTTP" }] },
   { label: "AI", options: [{ value: "GEMINI", label: "Gemini API" }, { value: "OPENAI", label: "OpenAI API" }] },
@@ -118,6 +119,7 @@ function credentialProviderLabel(provider: CredentialProvider) {
     GOOGLE_CHAT_WEBHOOK: "Google Chat webhook",
     HTTP: "HTTP authentication",
     DISCORD_WEBHOOK: "Discord webhook",
+    DISCORD_BOT: "Discord bot",
     SLACK_WEBHOOK: "Slack webhook",
     SLACK_OAUTH: "Slack workspace",
     TELEGRAM_BOT: "Telegram bot",
@@ -239,6 +241,7 @@ function WorkspaceCredentials({ workspaceId, onClose, onSaved, presentation = "p
       GOOGLE_CHAT_WEBHOOK: "Google Chat",
       HTTP: "HTTP",
       DISCORD_WEBHOOK: "Discord",
+      DISCORD_BOT: "Discord bot",
       SLACK_WEBHOOK: "Slack",
       SLACK_OAUTH: "Slack workspace",
       TELEGRAM_BOT: "Telegram",

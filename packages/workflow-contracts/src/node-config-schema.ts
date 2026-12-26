@@ -26,7 +26,7 @@ import { calendarAvailability, calendarCreate, calendarEvent, calendarList, cale
 import { postgresSelect, postgresInsert, postgresUpsert, supabaseInsert, supabaseSelect } from "./node-config-schemas/relational";
 import { riotLol, riotTft } from "./node-config-schemas/riot";
 import { slackMessage, slackUpdateMessage, slackWebhook, slackTrigger } from "./node-config-schemas/slack";
-import { discordWebhook } from "./node-config-schemas/discord";
+import { discordWebhook, discordGetMessage, discordListMessages, discordSendMessage, discordEditMessage, discordAddReaction } from "./node-config-schemas/discord";
 import { calendarTrigger, notionTrigger, airtableTrigger, driveTrigger, sheetsTrigger, cron, githubTrigger, gmailTrigger, manual, rssTrigger, steamNewsTrigger, sentryTrigger, telegramTrigger, trelloTrigger, uptimeTrigger, vercelTrigger, webhookTrigger } from "./node-config-schemas/triggers";
 import { approval, editFields, ifCondition, switchCondition } from "./node-config-schemas/flow";
 import type { ConfigRules, NodeConfigIssue } from "./node-config-schemas/types";
@@ -137,6 +137,12 @@ const rules: Readonly<Record<string, ConfigRules>> = {
   "action.riot-lol": riotLol,
   "action.riot-tft": riotTft,
   "action.discord.webhook": discordWebhook,
+  "action.discord.get-message": discordGetMessage,
+  "action.discord.list-messages": discordListMessages,
+  "action.discord.send-message": discordSendMessage,
+  "action.discord.edit-message": discordEditMessage,
+  "action.discord.delete-message": discordGetMessage,
+  "action.discord.add-reaction": discordAddReaction,
   "action.slack.webhook": slackWebhook,
   "action.slack.message": slackMessage,
   "action.slack.update-message": slackUpdateMessage,

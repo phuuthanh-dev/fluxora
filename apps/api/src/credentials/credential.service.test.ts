@@ -124,6 +124,13 @@ test("Gemini connection rejects empty or malformed keys before storage", async (
   }
 });
 
+test("Discord bot connection rejects unsafe tokens and extra fields before storage", async () => {
+  const service = new CredentialService({} as never, { requireOwner: async () => {} } as never, {} as never);
+  for (const data of [{ botToken: "short" }, { botToken: `${"x".repeat(30)}\nHeader: value` }, { botToken: "x".repeat(513) }, { botToken: "x".repeat(30), webhookUrl: "unexpected" }]) {
+    await assert.rejects(service.create("ws-1", "user-1", { provider: "DISCORD_BOT", label: "Discord", data }), (error: unknown) => (error as HttpErrorShape).response?.code === "INVALID_INPUT");
+  }
+});
+
 test("create rejects duplicate label with CREDENTIAL_LABEL_CONFLICT", async () => {
   const prisma = {
     credential: {
