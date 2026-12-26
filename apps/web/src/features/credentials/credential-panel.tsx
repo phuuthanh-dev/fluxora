@@ -91,9 +91,16 @@ const credentialPresets: Record<CredentialProvider, CredentialPreset> = {
   },
 };
 
-type ProviderOption = { value: CredentialProvider | "EMAIL"; label: string; keywords?: string };
+type GroupedProvider = "EMAIL" | "GOOGLE_CHAT" | "DISCORD" | "SLACK";
+type ProviderOption = { value: CredentialProvider | GroupedProvider; label: string; keywords?: string };
+const groupedProviders: Record<GroupedProvider, { defaultProvider: CredentialProvider; methods: { value: CredentialProvider; label: string }[] }> = {
+  EMAIL: { defaultProvider: "GMAIL", methods: [{ value: "GMAIL", label: "Gmail API (read and optional actions)" }, { value: "SMTP", label: "SMTP (send email)" }] },
+  GOOGLE_CHAT: { defaultProvider: "GOOGLE_CHAT_WEBHOOK", methods: [{ value: "GOOGLE_CHAT_WEBHOOK", label: "Google Chat webhook" }, { value: "GOOGLE_CHAT_OAUTH", label: "Google Chat OAuth" }] },
+  DISCORD: { defaultProvider: "DISCORD_WEBHOOK", methods: [{ value: "DISCORD_WEBHOOK", label: "Send message · Discord webhook" }, { value: "DISCORD_BOT", label: "Manage messages and reactions · Discord bot" }] },
+  SLACK: { defaultProvider: "SLACK_WEBHOOK", methods: [{ value: "SLACK_WEBHOOK", label: "Slack webhook" }, { value: "SLACK_OAUTH", label: "Slack workspace" }] },
+};
 const providerGroups: { label: string; options: ProviderOption[] }[] = [
-  { label: "Communication", options: [{ value: "EMAIL", label: "Email", keywords: "gmail smtp" }, { value: "GOOGLE_CHAT_OAUTH", label: "Google Chat OAuth" }, { value: "GOOGLE_CHAT_WEBHOOK", label: "Google Chat webhook" }, { value: "DISCORD_WEBHOOK", label: "Discord webhook" }, { value: "DISCORD_BOT", label: "Discord bot" }, { value: "SLACK_OAUTH", label: "Slack workspace" }, { value: "SLACK_WEBHOOK", label: "Slack webhook" }, { value: "TELEGRAM_BOT", label: "Telegram bot" }] },
+  { label: "Communication", options: [{ value: "EMAIL", label: "Email", keywords: "gmail smtp" }, { value: "GOOGLE_CHAT", label: "Google Chat", keywords: "google chat oauth webhook" }, { value: "DISCORD", label: "Discord", keywords: "discord webhook bot" }, { value: "SLACK", label: "Slack", keywords: "slack workspace webhook oauth" }, { value: "TELEGRAM_BOT", label: "Telegram bot" }] },
   { label: "Productivity", options: [{ value: "GOOGLE", label: "Google Drive / Sheets" }, { value: "GOOGLE_CALENDAR", label: "Google Calendar" }, { value: "NOTION", label: "Notion" }, { value: "AIRTABLE", label: "Airtable" }, { value: "SHOPIFY", label: "Shopify" }, { value: "JIRA", label: "Jira" }, { value: "TRELLO", label: "Trello" }] },
   { label: "Developer & data", options: [{ value: "GITHUB", label: "GitHub connector" }, { value: "GITLAB", label: "GitLab" }, { value: "SENTRY", label: "Sentry" }, { value: "VERCEL", label: "Vercel" }, { value: "SUPABASE", label: "Supabase" }, { value: "MONGODB", label: "MongoDB" }, { value: "POSTGRES", label: "PostgreSQL" }, { value: "HTTP", label: "HTTP" }] },
   { label: "AI", options: [{ value: "GEMINI", label: "Gemini API" }, { value: "OPENAI", label: "OpenAI API" }] },
@@ -541,7 +548,8 @@ function WorkspaceCredentials({ workspaceId, onClose, onSaved, presentation = "p
     </>;
   };
 
-  const currentProvider = provider === "SMTP" || provider === "GMAIL" ? "EMAIL" : provider;
+  const currentProvider = (Object.keys(groupedProviders) as GroupedProvider[]).find((group) => groupedProviders[group].methods.some((method) => method.value === provider)) ?? provider;
+  const group = currentProvider in groupedProviders ? groupedProviders[currentProvider as GroupedProvider] : undefined;
   const matchingProviderGroups = providerGroups.map((group) => ({ ...group, options: group.options.filter((option) => `${option.label} ${option.keywords ?? ""}`.toLowerCase().includes(providerQuery.trim().toLowerCase())) })).filter((group) => group.options.length);
   const currentProviderLabel = providerGroups.flatMap((group) => group.options).find((option) => option.value === currentProvider)?.label ?? currentProvider;
   const providerMatchCount = matchingProviderGroups.reduce((count, group) => count + group.options.length, 0);
@@ -593,7 +601,7 @@ function WorkspaceCredentials({ workspaceId, onClose, onSaved, presentation = "p
             }
           }}>
             <summary aria-labelledby="provider-picker-label provider-picker-current">
-              <span className="credential-card__icon" aria-hidden="true"><NodeIcon name={providerIcons[currentProvider === "EMAIL" ? "GMAIL" : currentProvider]} size={21} /></span>
+              <span className="credential-card__icon" aria-hidden="true"><NodeIcon name={providerIcons[provider]} size={21} /></span>
               <span className="credential-provider-picker__current" id="provider-picker-current"><small>Selected app</small><strong>{currentProviderLabel}</strong></span>
               <span className="credential-provider-picker__change">Change <ChevronDown size={16} aria-hidden="true" /></span>
             </summary>
@@ -607,14 +615,14 @@ function WorkspaceCredentials({ workspaceId, onClose, onSaved, presentation = "p
                     <div className="credential-provider-picker__options">
                       {group.options.map((option) => (
                         <button type="button" className="credential-provider-picker__option" key={option.value} aria-pressed={option.value === currentProvider} onClick={() => {
-                          changeProvider(option.value === "EMAIL" ? "GMAIL" : option.value);
+                          if (option.value !== currentProvider) changeProvider(option.value in groupedProviders ? groupedProviders[option.value as GroupedProvider].defaultProvider : option.value as CredentialProvider);
                           setProviderQuery("");
                           if (providerPickerRef.current) {
                             providerPickerRef.current.open = false;
                             providerPickerRef.current.querySelector<HTMLElement>("summary")?.focus();
                           }
                         }}>
-                          <span className="credential-card__icon" aria-hidden="true"><NodeIcon name={providerIcons[option.value === "EMAIL" ? "GMAIL" : option.value]} size={20} /></span>
+                          <span className="credential-card__icon" aria-hidden="true"><NodeIcon name={providerIcons[option.value in groupedProviders ? groupedProviders[option.value as GroupedProvider].defaultProvider : option.value as CredentialProvider]} size={20} /></span>
                           <span>{option.label}</span>
                           {option.value === currentProvider && <Check size={16} aria-hidden="true" />}
                         </button>
@@ -626,10 +634,9 @@ function WorkspaceCredentials({ workspaceId, onClose, onSaved, presentation = "p
             </div>
           </details>
         </div>
-        {provider === "SMTP" || provider === "GMAIL" ? <Field label="Connection type" className="credential-form__field">
-          <Select aria-label="Email connection type" value={provider} onChange={(event) => changeProvider(event.target.value as "GMAIL" | "SMTP")}>
-            <option value="GMAIL">Gmail API (read and optional actions)</option>
-            <option value="SMTP">SMTP (send email)</option>
+        {group ? <Field label="Connection type" className="credential-form__field">
+          <Select aria-label={`${currentProviderLabel} connection type`} value={provider} onChange={(event) => changeProvider(event.target.value as CredentialProvider)}>
+            {group.methods.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
           </Select>
         </Field> : null}
         {provider !== "SLACK_OAUTH" && provider !== "JIRA" && provider !== "AIRTABLE" && <Field label="Connection name" className="credential-form__field">
