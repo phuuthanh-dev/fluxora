@@ -81,6 +81,28 @@ test("guided connection fields preserve JSON, mask secrets, search saved account
   await expect(page.locator(".credential-provider-picker summary")).toBeFocused();
   await expect(page.locator(".credential-provider-picker details")).not.toHaveAttribute("open", "");
 
+  await page.locator(".credential-provider-picker summary").click();
+  await page.getByLabel("Find an app").fill("discord webhook");
+  await expect(page.getByRole("button", { name: "Discord", exact: true })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "1 app available" })).toBeVisible();
+  await selectProvider(page, "Discord bot");
+  await expect(page.getByLabel("Discord connection type")).toHaveValue("DISCORD_BOT");
+  await page.getByLabel("Bot token", { exact: true }).fill("synthetic-discord-bot-token");
+  await page.locator(".credential-provider-picker summary").click();
+  await page.getByRole("button", { name: "Discord", exact: true }).click();
+  await expect(page.getByLabel("Bot token", { exact: true })).toHaveValue("synthetic-discord-bot-token");
+  await page.getByLabel("Discord connection type").selectOption("DISCORD_WEBHOOK");
+  await expect(page.getByLabel("Webhook URL", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Bot token", { exact: true })).toHaveCount(0);
+  await selectProvider(page, "Slack workspace");
+  await expect(page.getByRole("button", { name: "Connect Slack" })).toBeVisible();
+  await selectProvider(page, "Slack webhook");
+  await expect(page.getByLabel("Slack incoming webhook URL", { exact: true })).toBeVisible();
+  await selectProvider(page, "Google Chat OAuth");
+  await expect(page.getByLabel("Google Chat connection type")).toHaveValue("GOOGLE_CHAT_OAUTH");
+  await selectProvider(page, "Google Chat webhook");
+  await expect(page.getByLabel("Webhook URL", { exact: true })).toBeVisible();
+
   await selectProvider(page, "Email");
   await expect(page.getByLabel("Email connection type")).toHaveValue("GMAIL");
   await expect(page.getByRole("button", { name: "Connect Gmail" })).toBeVisible();
