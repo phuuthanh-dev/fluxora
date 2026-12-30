@@ -680,7 +680,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
   .dashboard-header { grid-template-columns: 1fr auto; }
   .dashboard-header__workspace { grid-column: 1 / -1; grid-row: 2; }
   .dashboard-header__user { flex-wrap: wrap; }
-  .credential-panel--page .credential-form { grid-template-columns: 1fr; }
+  .credential-panel--page .credential-form { grid-template-columns: minmax(0, 1fr); }
   .credential-panel--page .credential-secret-fields, .credential-panel--page .credential-form__hint, .credential-panel--page .credential-form > .run-button, .credential-panel--page .credential-form__error { grid-column: auto; }
 }
 
