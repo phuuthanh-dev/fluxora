@@ -87,6 +87,16 @@ test("guided connection fields preserve JSON, mask secrets, search saved account
   await expect(page.getByRole("status").filter({ hasText: "1 app available" })).toBeVisible();
   await selectProvider(page, "Discord bot");
   await expect(page.getByLabel("Discord connection type")).toHaveValue("DISCORD_BOT");
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(async () => {
+      const form = await createForm.boundingBox();
+      const type = await page.getByLabel("Discord connection type").boundingBox();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      return Math.max(type!.x + type!.width - (form!.x + form!.width - 12), overflow);
+    }).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel("Bot token", { exact: true }).fill("synthetic-discord-bot-token");
   await page.locator(".credential-provider-picker summary").click();
   await page.getByRole("button", { name: "Discord", exact: true }).click();
