@@ -45,9 +45,9 @@
     "verify": "npm run verify:core && npm run test:e2e"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
-    "concurrently": "^10.0.7",
-    "redis-memory-server": "^0.17.2",
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
+    "redis-memory-server": "^0.18.2",
     "typescript": "^5.9.3"
   },
   "redisMemoryServer": {
